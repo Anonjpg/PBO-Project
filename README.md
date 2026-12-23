@@ -72,6 +72,73 @@ Proyek ini bertujuan untuk memahami penerapan konsep Pemrograman Berorientasi Ob
   <img src="pbo diagram.drawio.png" alt="UML Class Diagram" width="800">
 </p>
 
+## Instalasi Rich
 <p align="center">
   <img src="Screenshot 2026-12-23 at 11.27.03.png" alt="gambar tui" width="800">
 </p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.28.41.png" alt="gambar tui" width="800">
+</p>
+
+## TUI Main Menu
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.30.58.png" alt="gambar tui" width="800">
+</p>
+
+## UI Tambah File dan Melihat File
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.32.39.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.32.55.png" alt="gambar tui" width="800">
+</p>
+
+## UI Melihat detail file
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.33.25.png" alt="gambar tui" width="800">
+</p>
+
+## UI Ubah data file
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.34.07.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.34.17.png" alt="gambar tui" width="800">
+</p>
+
+## UI Hapus file
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.34.41.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.34.50.png" alt="gambar tui" width="800">
+</p>
+
+## UI Ubah hak akses
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.36.21.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.59.29.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.37.41.png" alt="gambar tui" width="800">
+</p>
+
+
+
+
+
+
