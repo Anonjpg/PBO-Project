@@ -8,6 +8,13 @@ Jalankan: python sistem_manajemen_file_tui.py
 import sqlite3
 from abc import ABC, abstractmethod
 
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.prompt import Prompt, Confirm
+from rich.text import Text
+from rich import box
+
 
 # ===================== CUSTOM EXCEPTIONS =====================
 
@@ -456,22 +463,21 @@ class FileService:
 
 # ============================= TUI =============================
 
+
 class AplikasiTUI:
     def __init__(self, service):
         self.service = service
+        self.console = Console()
 
-    @staticmethod
-    def garis():
-        print("=" * 58)
-
-    @staticmethod
-    def jeda():
-        input("\nTekan Enter untuk kembali ke menu...")
+    def jeda(self):
+        self.console.input(
+            "\n[dim]Tekan Enter untuk kembali ke menu...[/dim]"
+        )
 
     @staticmethod
     def input_id():
         try:
-            file_id = int(input("Masukkan ID file: "))
+            file_id = int(Prompt.ask("[cyan]Masukkan ID file[/cyan]"))
             if file_id <= 0:
                 raise ValueError
             return file_id
@@ -482,198 +488,334 @@ class AplikasiTUI:
 
     @staticmethod
     def input_ya_tidak(teks, default=True):
-        pilihan = input(
-            f"{teks} (y/n) [{'y' if default else 'n'}]: "
-        ).lower().strip()
-        if pilihan == "":
-            return default
-        if pilihan not in ("y", "n"):
-            raise ValidasiDataError("Masukkan y atau n.")
-        return pilihan == "y"
+        return Confirm.ask(teks, default=default)
 
     def tampilkan_daftar(self):
         data = self.service.daftar_file()
-        self.garis()
-        print("DAFTAR FILE")
-        self.garis()
-        if not data:
-            print("Belum ada file yang tersimpan.")
-            return
-        print(
-            f"{'ID':<4} {'NAMA':<20} {'JENIS':<10} "
-            f"{'UKURAN':<10} {'FOLDER'}"
+
+        table = Table(
+            title="DAFTAR FILE",
+            box=box.ROUNDED,
+            header_style="bold cyan",
+            title_style="bold white"
         )
-        print("-" * 58)
+
+        table.add_column("ID", justify="center", style="yellow")
+        table.add_column("Nama File", style="white")
+        table.add_column("Jenis", style="magenta")
+        table.add_column("Ukuran (MB)", justify="right")
+        table.add_column("Folder", style="green")
+
+        if not data:
+            self.console.print(
+                Panel(
+                    "[yellow]Belum ada file yang tersimpan.[/yellow]",
+                    title="Informasi"
+                )
+            )
+            return
+
         for row in data:
-            print(
-                f"{row['id']:<4} {row['nama'][:19]:<20} "
-                f"{row['jenis']:<10} {row['ukuran']:<10g} "
-                f"{row['folder']}"
+            table.add_row(
+                str(row["id"]),
+                row["nama"],
+                row["jenis"].capitalize(),
+                f"{row['ukuran']:g}",
+                row["folder"]
             )
 
+        self.console.print(table)
+
     def tambah_file(self):
-        print("\n--- TAMBAH FILE ---")
-        print("Jenis: dokumen / gambar / video")
-        jenis = input("Jenis file: ").lower().strip()
-        nama = input("Nama file: ").strip()
-        ukuran = input("Ukuran (MB): ").strip()
-        folder = input("Nama folder [Umum]: ").strip() or "Umum"
+        self.console.print(
+            Panel(
+                "[bold green]TAMBAH FILE BARU[/bold green]",
+                border_style="green"
+            )
+        )
+
+        jenis = Prompt.ask(
+            "[cyan]Jenis file[/cyan]",
+            choices=["dokumen", "gambar", "video"]
+        )
+
+        nama = Prompt.ask("[cyan]Nama file[/cyan]")
+        ukuran = Prompt.ask("[cyan]Ukuran (MB)[/cyan]")
+        folder = Prompt.ask(
+            "[cyan]Nama folder[/cyan]",
+            default="Umum"
+        )
 
         detail = ""
+
         if jenis == "dokumen":
-            detail = input(
-                "Format dokumen [PDF]: "
-            ).strip() or "PDF"
+            detail = Prompt.ask(
+                "[cyan]Format dokumen[/cyan]",
+                default="PDF"
+            )
+
         elif jenis == "gambar":
-            detail = input(
-                "Resolusi [1920x1080]: "
-            ).strip() or "1920x1080"
+            detail = Prompt.ask(
+                "[cyan]Resolusi gambar[/cyan]",
+                default="1920x1080"
+            )
+
         elif jenis == "video":
-            detail = input(
-                "Durasi (detik) [0]: "
-            ).strip() or "0"
+            detail = Prompt.ask(
+                "[cyan]Durasi video (detik)[/cyan]",
+                default="0"
+            )
 
         file_id = self.service.buat_file(
             jenis, nama, ukuran, folder, detail
         )
-        print(f"\nFile berhasil ditambahkan dengan ID {file_id}.")
+
+        self.console.print(
+            Panel(
+                f"[bold green]File berhasil ditambahkan![/bold green]\n"
+                f"ID File: [yellow]{file_id}[/yellow]",
+                border_style="green"
+            )
+        )
 
     def lihat_detail(self):
         file_id = self.input_id()
         row = self.service.detail_file(file_id)
         obj = self.service.buat_objek_dari_data(row)
-        self.garis()
-        print("DETAIL FILE")
-        self.garis()
-        print(f"ID          : {obj.id}")
-        print(f"Nama        : {obj.nama}")
-        print(f"Jenis       : {row['jenis'].capitalize()}")
-        print(f"Informasi   : {obj.info()}")
-        print(f"Pemilik     : {obj.pemilik}")
-        print(f"Folder      : {obj.folder}")
-        print(
-            f"Izin baca   : "
-            f"{'Diizinkan' if obj.hak_akses.read else 'Ditolak'}"
+
+        table = Table(
+            title="DETAIL FILE",
+            box=box.ROUNDED,
+            show_header=False,
+            border_style="cyan"
         )
-        print(
-            f"Izin tulis  : "
-            f"{'Diizinkan' if obj.hak_akses.write else 'Ditolak'}"
+
+        table.add_column("Atribut", style="bold cyan")
+        table.add_column("Informasi", style="white")
+
+        table.add_row("ID", str(obj.id))
+        table.add_row("Nama", obj.nama)
+        table.add_row("Jenis", row["jenis"].capitalize())
+        table.add_row("Informasi", obj.info())
+        table.add_row("Pemilik", obj.pemilik)
+        table.add_row("Folder", obj.folder)
+
+        table.add_row(
+            "Izin Baca",
+            "[green]Diizinkan[/green]"
+            if obj.hak_akses.read
+            else "[red]Ditolak[/red]"
         )
-        print("\nSimulasi akses:")
+
+        table.add_row(
+            "Izin Tulis",
+            "[green]Diizinkan[/green]"
+            if obj.hak_akses.write
+            else "[red]Ditolak[/red]"
+        )
+
+        self.console.print(table)
+
+        self.console.print("\n[bold cyan]Simulasi Akses[/bold cyan]")
+
         try:
-            print(obj.baca())
+            self.console.print(
+                Panel(obj.baca(), border_style="green")
+            )
         except AksesDitolakError as error:
-            print(error)
+            self.console.print(
+                Panel(str(error), border_style="red")
+            )
 
     def ubah_file(self):
         file_id = self.input_id()
         row = self.service.detail_file(file_id)
-        print(f"Nama saat ini   : {row['nama']}")
-        print(f"Ukuran saat ini : {row['ukuran']:g} MB")
-        print(f"Folder saat ini : {row['folder']}")
-        nama = input(
-            "Nama baru (kosong = tetap): "
-        ).strip() or row["nama"]
-        ukuran = input(
-            "Ukuran baru (kosong = tetap): "
-        ).strip() or str(row["ukuran"])
-        folder = input(
-            "Folder baru (kosong = tetap): "
-        ).strip() or row["folder"]
+
+        self.console.print(
+            Panel(
+                f"Nama saat ini   : {row['nama']}\n"
+                f"Ukuran saat ini : {row['ukuran']:g} MB\n"
+                f"Folder saat ini : {row['folder']}",
+                title="Data Saat Ini",
+                border_style="yellow"
+            )
+        )
+
+        nama = Prompt.ask(
+            "[cyan]Nama baru[/cyan]",
+            default=row["nama"]
+        )
+
+        ukuran = Prompt.ask(
+            "[cyan]Ukuran baru (MB)[/cyan]",
+            default=str(row["ukuran"])
+        )
+
+        folder = Prompt.ask(
+            "[cyan]Folder baru[/cyan]",
+            default=row["folder"]
+        )
+
         self.service.perbarui_file(
             file_id, nama, ukuran, folder
         )
-        print("Data file berhasil diperbarui.")
+
+        self.console.print(
+            "[bold green]Data file berhasil diperbarui![/bold green]"
+        )
 
     def hapus_file(self):
         file_id = self.input_id()
         row = self.service.detail_file(file_id)
-        konfirmasi = input(
-            f"Yakin hapus '{row['nama']}'? (y/n): "
-        ).lower().strip()
-        if konfirmasi == "y":
+
+        konfirmasi = Confirm.ask(
+            f"Yakin ingin menghapus [bold red]{row['nama']}[/bold red]?"
+        )
+
+        if konfirmasi:
             self.service.hapus_file(file_id)
-            print("File berhasil dihapus.")
+            self.console.print(
+                "[bold green]File berhasil dihapus![/bold green]"
+            )
         else:
-            print("Penghapusan dibatalkan.")
+            self.console.print(
+                "[yellow]Penghapusan dibatalkan.[/yellow]"
+            )
 
     def atur_izin(self):
         file_id = self.input_id()
         row = self.service.detail_file(file_id)
-        print(f"Mengatur izin untuk: {row['nama']}")
+
+        self.console.print(
+            Panel(
+                f"Mengatur izin untuk: [bold cyan]{row['nama']}[/bold cyan]",
+                border_style="yellow"
+            )
+        )
+
         baca = self.input_ya_tidak(
-            "Izinkan membaca?", bool(row["izin_baca"])
+            "Izinkan membaca?",
+            bool(row["izin_baca"])
         )
+
         tulis = self.input_ya_tidak(
-            "Izinkan menulis?", bool(row["izin_tulis"])
+            "Izinkan menulis?",
+            bool(row["izin_tulis"])
         )
+
         self.service.ubah_izin(file_id, baca, tulis)
-        print("Hak akses berhasil diperbarui.")
+
+        self.console.print(
+            "[bold green]Hak akses berhasil diperbarui![/bold green]"
+        )
+
+    def tampilkan_menu(self):
+        menu = Table(
+            title="MENU UTAMA",
+            box=box.ROUNDED,
+            border_style="cyan",
+            show_header=False
+        )
+
+        menu.add_column("Pilihan", style="bold yellow", justify="center")
+        menu.add_column("Fitur", style="white")
+
+        menu.add_row("1", "Tambah file")
+        menu.add_row("2", "Tampilkan semua file")
+        menu.add_row("3", "Lihat detail / simulasi baca file")
+        menu.add_row("4", "Ubah data file")
+        menu.add_row("5", "Hapus file")
+        menu.add_row("6", "Atur hak akses file")
+        menu.add_row("0", "[bold red]Keluar[/bold red]")
+
+        self.console.print(
+            Panel(
+                "[bold cyan]SISTEM MANAJEMEN FILE[/bold cyan]\n"
+                "[dim]Aplikasi TUI Pemrograman Berorientasi Objek[/dim]",
+                border_style="cyan",
+                expand=True
+            )
+        )
+
+        self.console.print(menu)
 
     def jalankan(self):
         while True:
-            self.garis()
-            print("       SISTEM MANAJEMEN FILE")
-            print("          APLIKASI TUI PBO")
-            self.garis()
-            print("1. Tambah file")
-            print("2. Tampilkan semua file")
-            print("3. Lihat detail / simulasi baca file")
-            print("4. Ubah data file")
-            print("5. Hapus file")
-            print("6. Atur hak akses file")
-            print("0. Keluar")
-            self.garis()
+            self.console.clear()
+            self.tampilkan_menu()
 
-            pilihan = input("Pilih menu: ").strip()
+            pilihan = Prompt.ask(
+                "\n[bold cyan]Pilih menu[/bold cyan]",
+                choices=["1", "2", "3", "4", "5", "6", "0"]
+            )
+
             try:
                 if pilihan == "1":
                     self.tambah_file()
-                    self.jeda()
+
                 elif pilihan == "2":
                     self.tampilkan_daftar()
-                    self.jeda()
+
                 elif pilihan == "3":
                     self.lihat_detail()
-                    self.jeda()
+
                 elif pilihan == "4":
                     self.ubah_file()
-                    self.jeda()
+
                 elif pilihan == "5":
                     self.hapus_file()
-                    self.jeda()
+
                 elif pilihan == "6":
                     self.atur_izin()
-                    self.jeda()
+
                 elif pilihan == "0":
-                    print(
-                        "\nTerima kasih telah menggunakan "
-                        "Sistem Manajemen File."
+                    self.console.print(
+                        Panel(
+                            "[bold green]Terima kasih telah menggunakan "
+                            "Sistem Manajemen File![/bold green]",
+                            border_style="green"
+                        )
                     )
                     break
-                else:
-                    print(
-                        "Pilihan tidak tersedia. "
-                        "Silakan pilih menu yang benar."
-                    )
-                    self.jeda()
+
+                self.jeda()
+
             except SistemFileError as error:
-                print(f"\n[PERINGATAN] {error}")
+                self.console.print(
+                    Panel(
+                        str(error),
+                        title="[bold red]PERINGATAN[/bold red]",
+                        border_style="red"
+                    )
+                )
                 self.jeda()
+
             except sqlite3.Error as error:
-                print(
-                    f"\n[DATABASE ERROR] "
-                    f"Terjadi masalah pada database: {error}"
+                self.console.print(
+                    Panel(
+                        f"Terjadi masalah pada database:\n{error}",
+                        title="[bold red]DATABASE ERROR[/bold red]",
+                        border_style="red"
+                    )
                 )
                 self.jeda()
+
             except (ValueError, TypeError) as error:
-                print(f"\n[INPUT ERROR] {error}")
-                self.jeda()
-            except Exception as error:
-                print(
-                    f"\n[ERROR] Terjadi kesalahan tidak terduga: {error}"
+                self.console.print(
+                    f"[bold red]INPUT ERROR:[/bold red] {error}"
                 )
                 self.jeda()
+
+            except Exception as error:
+                self.console.print(
+                    Panel(
+                        str(error),
+                        title="[bold red]ERROR TIDAK TERDUGA[/bold red]",
+                        border_style="red"
+                    )
+                )
+                self.jeda()
+
 
 
 # ============================ MAIN =============================
