@@ -72,15 +72,6 @@ Proyek ini bertujuan untuk memahami penerapan konsep Pemrograman Berorientasi Ob
   <img src="pbo diagram.drawio.png" alt="UML Class Diagram" width="800">
 </p>
 
-## Instalasi Rich
-<p align="center">
-  <img src="Screenshot 2026-12-23 at 11.27.03.png" alt="gambar tui" width="800">
-</p>
-
-<p align="center">
-  <img src="Screenshot 2026-12-23 at 11.28.41.png" alt="gambar tui" width="800">
-</p>
-
 # Sistem Manajemen File
 
 ## 1. Deskripsi Aplikasi dan Studi Kasus
@@ -273,6 +264,15 @@ Sistem Manajemen File merupakan aplikasi sederhana yang menerapkan konsep Pemrog
 Melalui penerapan inheritance, encapsulation, abstraction, dan polymorphism, aplikasi memiliki struktur kode yang lebih terorganisasi. Penggunaan SQLite membantu proses penyimpanan data, sedangkan Rich meningkatkan kenyamanan pengguna ketika berinteraksi dengan aplikasi melalui terminal.
 
 Dengan adanya pemisahan antara antarmuka, logika bisnis, dan pengelolaan database, aplikasi lebih mudah dikembangkan, diuji, serta dipelihara di kemudian hari.
+
+## Instalasi Rich
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.27.03.png" alt="gambar tui" width="800">
+</p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.28.41.png" alt="gambar tui" width="800">
+</p>
 
 ## TUI Main Menu
 
