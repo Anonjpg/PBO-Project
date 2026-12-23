@@ -71,3 +71,7 @@ Proyek ini bertujuan untuk memahami penerapan konsep Pemrograman Berorientasi Ob
 <p align="center">
   <img src="pbo diagram.drawio.png" alt="UML Class Diagram" width="800">
 </p>
+
+<p align="center">
+  <img src="Screenshot 2026-12-23 at 11.27.03.png" alt="gambar tui" width="800">
+</p>
